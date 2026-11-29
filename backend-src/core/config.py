@@ -17,6 +17,16 @@ def _default_state_dir() -> Path:
     return Path.home() / "Library" / "Application Support" / "Amintire"
 
 
+def _default_trash_dir() -> Path | None:
+    """Deleted notes go to the macOS Trash so they can be restored.
+    AMINTIRE_TRASH_DIR overrides it (tests); an empty value means delete for good."""
+    override = os.environ.get("AMINTIRE_TRASH_DIR")
+    if override is not None:
+        return Path(override).expanduser() if override else None
+    trash = Path.home() / ".Trash"
+    return trash if trash.is_dir() else None
+
+
 class Settings(BaseModel):
     api_port: int = 47821
     embed_model: str = "BAAI/bge-small-en-v1.5"
@@ -28,6 +38,7 @@ class Settings(BaseModel):
     vector_relative_window: float = 0.08
     qmd_index_name: str = "amintire"
     app_state_dir: Path = Field(default_factory=_default_state_dir)
+    trash_dir: Path | None = Field(default_factory=_default_trash_dir)
 
     @property
     def models_dir(self) -> Path:

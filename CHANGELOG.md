@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - Rename folders from the right-click menu and drag folders onto other folders. The search index follows the move.
+- Deleting moves notes and folders, including non-empty ones, to the macOS Trash so they can be recovered.
 
 ### Fixed
 - The embedding model is cached in `~/Library/Application Support/Amintire/models` instead of the system temp dir, which macOS purges.

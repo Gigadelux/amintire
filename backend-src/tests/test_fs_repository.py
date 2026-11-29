@@ -107,3 +107,35 @@ def test_move_dir_renames_folder_with_contents(tmp_path) -> None:
         fs.move_dir("agent-b", "other")
     with pytest.raises(FileNotFoundError):
         fs.move_dir("missing", "x")
+
+
+def test_deletes_go_to_trash_and_never_collide(tmp_path) -> None:
+    from data.repository.fs_repository import FsRepository
+
+    vault, trash = tmp_path / "vault", tmp_path / "test-trash"
+    vault.mkdir()
+    trash.mkdir()
+    fs = FsRepository(vault, trash_dir=trash)
+
+    fs.create("agent/a.md", "first")
+    fs.delete("agent/a.md")
+    fs.create("agent/a.md", "second")
+    fs.delete("agent/a.md")  # same name again: must not overwrite the first
+    fs.create("agent/a.md", "third")
+    fs.delete("agent/a.md")  # and again within the same second
+    contents = sorted(p.read_text() for p in trash.iterdir())
+    assert contents == ["first", "second", "third"]
+
+    fs.create("agent/b.md", "x")
+    fs.delete_dir("agent")  # non-empty folder
+    assert not (vault / "agent").exists()
+    assert (trash / "agent" / "b.md").read_text() == "x"
+
+
+def test_delete_without_trash_is_permanent(tmp_path) -> None:
+    from data.repository.fs_repository import FsRepository
+
+    fs = FsRepository(tmp_path)
+    fs.create("x/y.md", "z")
+    fs.delete_dir("x")
+    assert not (tmp_path / "x").exists()

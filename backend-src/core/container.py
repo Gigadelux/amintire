@@ -78,7 +78,7 @@ class Container:
 
             self.vault_path = vault_path
             self.initialized = initialized
-            self.fs_repo = FsRepository(vault_path)
+            self.fs_repo = FsRepository(vault_path, trash_dir=self.settings.trash_dir)
             self.git_service = GitService(vault_path)
 
             if initialized:

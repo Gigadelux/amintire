@@ -592,7 +592,11 @@ export function FileTree() {
             </button>
           ) : (
             <div className="ctx-confirm">
-              <div className="ctx-confirm-label">Delete “{contextMenu.node.name}”?</div>
+              <div className="ctx-confirm-label">
+                {contextMenu.node.type === "dir"
+                  ? `Move “${contextMenu.node.name}” and everything in it to the Trash?`
+                  : `Move “${contextMenu.node.name}” to the Trash?`}
+              </div>
               <div className="ctx-confirm-actions">
                 <button
                   type="button"

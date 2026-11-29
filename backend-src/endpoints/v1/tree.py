@@ -24,18 +24,18 @@ def create_folder(
 
 @router.delete("/folders")
 def delete_folder(
+    background_tasks: BackgroundTasks,
     path: str = Query(...),
     container: Container = Depends(get_container),
 ) -> dict[str, str]:
+    """Delete a folder with its contents (moved to the macOS Trash when available)."""
     fs = container.require_fs()
     try:
-        fs.rmdir(path)
-    except FileNotFoundError:
-        raise
+        fs.delete_dir(path)
     except NotADirectoryError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    except OSError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    if container.indexing_service is not None and container.start_services:
+        background_tasks.add_task(container.indexing_service.reindex_all)
     return {"deleted": path}
 
 

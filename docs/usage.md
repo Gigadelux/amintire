@@ -21,7 +21,7 @@ Keep memories **short and factual**: one topic per file, a few bullet points eac
 
 ## 3. Write
 - **New note**: use the 📄 button in the sidebar, or press ⌘N. It's created inside the folder you selected.
-- **Rename / delete / new note here**: right-click a file or folder.
+- **Rename / delete / new note here**: right-click a file or folder. Deleted notes and folders go to the macOS Trash, so you can get them back.
 - **Move**: drag a file or a whole folder onto another folder (or onto empty space to move it to the top level).
 - **Link notes**: write `[[note-name]]`, then click the link in the preview to jump to that note.
 - **View modes** (top right of the editor): **Edit** shows the editor only, **Split** puts the editor and preview side by side, and **Preview** shows a read-only rendered view.

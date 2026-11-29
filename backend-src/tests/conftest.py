@@ -42,6 +42,10 @@ class FakeEmbedder:
 def isolated_state_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     state_dir = tmp_path / "amintire-state"
     monkeypatch.setenv("AMINTIRE_STATE_DIR", str(state_dir))
+    # Never let tests move files into the developer's real ~/.Trash.
+    trash = tmp_path / "trash"
+    trash.mkdir()
+    monkeypatch.setenv("AMINTIRE_TRASH_DIR", str(trash))
     return state_dir
 
 

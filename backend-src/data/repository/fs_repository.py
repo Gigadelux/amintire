@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import os
+import shutil
 import tempfile
+import time
 from pathlib import Path
 
 from core.paths import safe_resolve
@@ -11,8 +13,10 @@ from data.models.note import Note, NoteMeta, TreeNode
 class FsRepository:
     """Filesystem repository for Markdown notes inside a vault directory."""
 
-    def __init__(self, vault: Path) -> None:
+    def __init__(self, vault: Path, trash_dir: Path | None = None) -> None:
         self.vault = vault.resolve()
+        # None = delete permanently (the default for direct use and tests).
+        self.trash_dir = trash_dir
 
     def _rel_posix(self, target: Path) -> str:
         return target.relative_to(self.vault).as_posix()
@@ -125,13 +129,41 @@ class FsRepository:
             raise FileExistsError(f"Note already exists: {normalized}")
         return self.write(self._rel_posix(target), content)
 
+    def _discard(self, target: Path) -> None:
+        """Move to the trash dir when configured (recoverable), else delete."""
+        if self.trash_dir is not None and self.trash_dir.is_dir():
+            # Same naming scheme as Finder: "a.md", then "a 12.00.00.md", ...
+            stem, suffix = (target.stem, target.suffix) if target.is_file() else (target.name, "")
+            dest = self.trash_dir / target.name
+            n = 1
+            while dest.exists():
+                tag = time.strftime("%H.%M.%S") + (f" {n}" if n > 1 else "")
+                dest = self.trash_dir / f"{stem} {tag}{suffix}"
+                n += 1
+            shutil.move(str(target), str(dest))
+        elif target.is_dir():
+            shutil.rmtree(target)
+        else:
+            target.unlink()
+
     def delete(self, rel: str) -> None:
         target = safe_resolve(self.vault, rel)
         if not target.exists():
             raise FileNotFoundError(f"Note not found: {rel}")
         if target.is_dir():
             raise IsADirectoryError(f"Path is a directory: {rel}")
-        target.unlink()
+        self._discard(target)
+
+    def delete_dir(self, rel: str) -> None:
+        """Delete a folder and everything in it (to the trash when available)."""
+        target = safe_resolve(self.vault, rel)
+        if target == self.vault:
+            raise ValueError("Cannot delete the vault root")
+        if not target.exists():
+            raise FileNotFoundError(f"Folder not found: {rel}")
+        if not target.is_dir():
+            raise NotADirectoryError(f"Path is not a directory: {rel}")
+        self._discard(target)
 
     def move(self, rel: str, new_rel: str) -> NoteMeta:
         src = safe_resolve(self.vault, rel)
