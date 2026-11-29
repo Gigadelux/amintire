@@ -122,4 +122,6 @@ While the app is open, your agents can reach its MCP server:
   ${DIM}{ "mcpServers": { "amintire": { "url": "http://127.0.0.1:47821/mcp/" } } }${RESET}
 
 DONE
-[[ -z "${AMINTIRE_NO_OPEN:-}" ]] && { open "$DEST/$APP_NAME" >/dev/null 2>&1 || true; }
+if [[ -z "${AMINTIRE_NO_OPEN:-}" ]]; then
+  open "$DEST/$APP_NAME" >/dev/null 2>&1 || true
+fi

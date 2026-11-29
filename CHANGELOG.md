@@ -5,13 +5,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-### Added
-- Rename folders from the right-click menu and drag folders onto other folders. The search index follows the move.
-- Deleting moves notes and folders, including non-empty ones, to the macOS Trash so they can be recovered.
-
-### Fixed
-- The embedding model is cached in `~/Library/Application Support/Amintire/models` instead of the system temp dir, which macOS purges.
-
 ## [0.1.0] - 2026-11-29
 
 ### Added
@@ -22,6 +15,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Git backup: GitHub repository selector (via `gh`, or paste a URL) and an always-visible **Commit & Push** button driven by `git status`.
 - Feedback link (email).
 - macOS (Apple Silicon) build and `install.sh` one-line installer.
+- Rename folders from the right-click menu and drag folders onto other folders. The search index follows the move.
+- Deleting moves notes and folders, including non-empty ones, to the macOS Trash so they can be recovered.
 
 ## Roadmap
 
