@@ -33,7 +33,7 @@ Example: `curl -fsSL …/install.sh | AMINTIRE_SKIP_QMD=1 bash`
 
 ## First launch
 
-The first time you open a vault, Amintire downloads the small embedding model (~70 MB, `BAAI/bge-small-en-v1.5`) into `~/.cache`. After that, everything runs offline.
+The first time you open a vault, Amintire downloads the small embedding model (~70 MB, `BAAI/bge-small-en-v1.5`) into `~/Library/Application Support/Amintire/models`. After that, everything runs offline.
 
 ## Requirements
 

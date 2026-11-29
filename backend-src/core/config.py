@@ -30,6 +30,11 @@ class Settings(BaseModel):
     app_state_dir: Path = Field(default_factory=_default_state_dir)
 
     @property
+    def models_dir(self) -> Path:
+        """Where the embedding model is cached (survives temp-dir cleanup)."""
+        return self.app_state_dir / "models"
+
+    @property
     def state_file(self) -> Path:
         return self.app_state_dir / "app_state.json"
 

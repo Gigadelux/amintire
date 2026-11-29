@@ -106,7 +106,12 @@ class IndexingService:
             else:
                 from fastembed import TextEmbedding
 
-                self._embedder = TextEmbedding(model_name=self._settings.embed_model)
+                self._embedder = TextEmbedding(
+                    model_name=self._settings.embed_model,
+                    # fastembed defaults to the system temp dir, which macOS
+                    # purges: keep the model with the app's data instead.
+                    cache_dir=str(self._settings.models_dir),
+                )
         return self._embedder
 
     def embedder_available(self) -> bool:

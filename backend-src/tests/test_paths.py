@@ -50,3 +50,15 @@ def test_safe_resolve_rejects_symlink_escape(tmp_path: Path, tmp_vault: Path) ->
 
     with pytest.raises(ValueError):
         safe_resolve(tmp_vault, "escape.md")
+
+
+def test_models_dir_lives_in_app_state(tmp_path, monkeypatch) -> None:
+    """The embedding model must not be cached in the purgeable system temp dir."""
+    import tempfile
+
+    from core.config import Settings
+
+    monkeypatch.setenv("AMINTIRE_STATE_DIR", str(tmp_path))
+    models = Settings().models_dir
+    assert models == tmp_path / "models"
+    assert not str(models).startswith(tempfile.gettempdir())
