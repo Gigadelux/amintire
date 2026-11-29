@@ -13,6 +13,8 @@
 #   AMINTIRE_VERSION=v0.1.0   install a specific tag instead of the latest
 #   AMINTIRE_SKIP_QMD=1       do not install qmd
 #   AMINTIRE_APP_DIR=...      install into a custom folder
+#   AMINTIRE_DMG=/path.dmg    install from a local .dmg instead of downloading
+#   AMINTIRE_NO_OPEN=1        don't launch the app when done
 set -euo pipefail
 
 REPO="Gigadelux/amintire"
@@ -50,6 +52,11 @@ cleanup() {
 trap cleanup EXIT
 
 # ── 1. find the release asset ───────────────────────────────────────────────
+if [[ -n "${AMINTIRE_DMG:-}" ]]; then
+  [[ -f "$AMINTIRE_DMG" ]] || die "AMINTIRE_DMG not found: $AMINTIRE_DMG"
+  cp "$AMINTIRE_DMG" "$TMP/Amintire.dmg"
+  TAG="local"
+else
 if [[ -n "${AMINTIRE_VERSION:-}" ]]; then
   API="https://api.github.com/repos/$REPO/releases/tags/$AMINTIRE_VERSION"
 else
@@ -65,7 +72,8 @@ TAG="$(printf '%s' "$JSON" | grep -o '"tag_name": *"[^"]*"' | head -1 | sed -E '
 # ── 2. download + mount ─────────────────────────────────────────────────────
 say "Downloading Amintire ${TAG:-}…"
 curl -fL --progress-bar -o "$TMP/Amintire.dmg" "$DMG_URL" || die "Download failed."
-MOUNT="$(hdiutil attach -nobrowse -readonly -noautoopen "$TMP/Amintire.dmg" | awk -F'\t' '/\/Volumes\//{print $NF; exit}')"
+fi
+MOUNT="$(hdiutil attach -nobrowse -readonly -noautoopen "$TMP/Amintire.dmg" 2>/dev/null | awk -F'\t' '/\/Volumes\//{print $NF; exit}')"
 [[ -d "$MOUNT/$APP_NAME" ]] || die "Amintire.app not found inside the disk image."
 
 # ── 3. install ──────────────────────────────────────────────────────────────
@@ -114,4 +122,4 @@ While the app is open, your agents can reach its MCP server:
   ${DIM}{ "mcpServers": { "amintire": { "url": "http://127.0.0.1:47821/mcp/" } } }${RESET}
 
 DONE
-open "$DEST/$APP_NAME" >/dev/null 2>&1 || true
+[[ -z "${AMINTIRE_NO_OPEN:-}" ]] && { open "$DEST/$APP_NAME" >/dev/null 2>&1 || true; }

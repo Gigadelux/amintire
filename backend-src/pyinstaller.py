@@ -26,8 +26,16 @@ COLLECT_ALL_PACKAGES = (
     "onnxruntime",
     "tokenizers",
     "langchain_text_splitters",
-    "mcp",
     "uvicorn",
+)
+
+# `mcp` is deliberately NOT collect-all'd: that would import `mcp.cli`, which
+# needs the optional `typer` extra. Normal import analysis covers the server
+# modules we use; these hidden imports cover its lazily-imported transports.
+EXTRA_HIDDEN_IMPORTS = (
+    "mcp.server.mcpserver",
+    "mcp.server.streamable_http",
+    "mcp.server.streamable_http_manager",
 )
 
 LOCAL_PACKAGES = (
@@ -71,6 +79,8 @@ def build() -> None:
     ]
     for pkg in COLLECT_ALL_PACKAGES:
         args.append(f"--collect-all={pkg}")
+    for mod in EXTRA_HIDDEN_IMPORTS:
+        args.append(f"--hidden-import={mod}")
     for pkg in LOCAL_PACKAGES:
         args.append(f"--hidden-import={pkg}")
         args.append(f"--collect-submodules={pkg}")

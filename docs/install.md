@@ -20,6 +20,8 @@ Options (set them before `bash`):
 | `AMINTIRE_VERSION=v0.1.0` | install a specific version |
 | `AMINTIRE_SKIP_QMD=1` | don't install qmd |
 | `AMINTIRE_APP_DIR=~/Apps` | install somewhere else |
+| `AMINTIRE_DMG=./Amintire.dmg` | install from a .dmg you already downloaded |
+| `AMINTIRE_NO_OPEN=1` | don't launch the app afterwards |
 
 Example: `curl -fsSL …/install.sh | AMINTIRE_SKIP_QMD=1 bash`
 
