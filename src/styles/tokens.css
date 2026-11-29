@@ -1,0 +1,21 @@
+:root {
+  --bg: #0f0e0d;
+  --panel: #151311;
+  --raised: #1c1916;
+  --hover: #24201c;
+  --border: #2a2521;
+  --border-strong: #3a332d;
+  --text: #ece6df;
+  --text-dim: #b8afa5;
+  --muted: #857c72;
+  --accent: #ff8a1f;
+  --accent-hover: #ffa04a;
+  --accent-ink: #1a0f05;
+  --accent-dim: rgba(255, 138, 31, 0.13);
+  --accent-line: rgba(255, 138, 31, 0.35);
+  --ok: #7bc47f;
+  --danger: #ef6b5b;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --radius: 7px;
+}

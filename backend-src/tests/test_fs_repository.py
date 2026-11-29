@@ -1,0 +1,90 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from data.repository.fs_repository import FsRepository
+
+
+def test_crud_and_md_extension(tmp_vault: Path) -> None:
+    repo = FsRepository(tmp_vault)
+
+    created = repo.create("agent1/plan", "# Plan\nInitial")
+    assert created.path == "agent1/plan.md"
+    assert created.name == "plan.md"
+
+    with pytest.raises(FileExistsError):
+        repo.create("agent1/plan.md", "duplicate")
+
+    note = repo.read("agent1/plan.md")
+    assert note.content == "# Plan\nInitial"
+    assert note.path == "agent1/plan.md"
+
+    updated = repo.write("agent1/plan.md", "# Plan\nUpdated")
+    assert updated.size == len("# Plan\nUpdated".encode("utf-8"))
+    assert repo.read("agent1/plan.md").content == "# Plan\nUpdated"
+
+    moved = repo.move("agent1/plan.md", "agent2/roadmap")
+    assert moved.path == "agent2/roadmap.md"
+    with pytest.raises(FileNotFoundError):
+        repo.read("agent1/plan.md")
+    assert repo.read("agent2/roadmap.md").content == "# Plan\nUpdated"
+
+    repo.delete("agent2/roadmap.md")
+    with pytest.raises(FileNotFoundError):
+        repo.read("agent2/roadmap.md")
+
+
+def test_list_notes_and_tree_filtering_and_ordering(tmp_vault: Path) -> None:
+    repo = FsRepository(tmp_vault)
+
+    # Hidden dirs and non-md files should be skipped.
+    (tmp_vault / ".git").mkdir()
+    (tmp_vault / ".git" / "ignored.md").write_text("nope", encoding="utf-8")
+    (tmp_vault / ".amintire").mkdir()
+    (tmp_vault / ".amintire" / "meta.md").write_text("nope", encoding="utf-8")
+    (tmp_vault / "image.png").write_bytes(b"\x89PNG")
+
+    repo.create("zebra.md", "z")
+    repo.create("alpha.md", "a")
+    repo.create("beta-agent/notes.md", "b")
+    repo.mkdir("empty-agent")
+
+    notes = repo.list_notes()
+    assert [n.path for n in notes] == ["alpha.md", "beta-agent/notes.md", "zebra.md"]
+
+    tree = repo.tree()
+    assert tree.type == "dir"
+    assert tree.path == ""
+    # Dirs first (alphabetical), then files (alphabetical).
+    assert [(c.name, c.type) for c in tree.children] == [
+        ("beta-agent", "dir"),
+        ("empty-agent", "dir"),
+        ("alpha.md", "file"),
+        ("zebra.md", "file"),
+    ]
+    empty_node = tree.children[1]
+    assert empty_node.children == []
+
+
+def test_mkdir_and_rmdir(tmp_vault: Path) -> None:
+    repo = FsRepository(tmp_vault)
+    created = repo.mkdir("ops/runbooks")
+    assert created == "ops/runbooks"
+
+    repo.create("ops/runbooks/deploy.md", "# Deploy")
+    with pytest.raises(OSError):
+        repo.rmdir("ops/runbooks")
+
+    repo.delete("ops/runbooks/deploy.md")
+    repo.rmdir("ops/runbooks")
+    assert not (tmp_vault / "ops" / "runbooks").exists()
+
+
+def test_fs_repository_rejects_escape(tmp_vault: Path) -> None:
+    repo = FsRepository(tmp_vault)
+    with pytest.raises(ValueError):
+        repo.write("../escape.md", "bad")
+    with pytest.raises(ValueError):
+        repo.read(".git/config")
