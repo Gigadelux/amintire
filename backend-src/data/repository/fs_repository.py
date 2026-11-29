@@ -145,6 +145,22 @@ class FsRepository:
         os.replace(src, dst)
         return self._meta(dst)
 
+    def move_dir(self, rel: str, new_rel: str) -> str:
+        """Rename/move a folder (and everything in it). Returns the new path."""
+        src = safe_resolve(self.vault, rel)
+        if src == self.vault:
+            raise ValueError("Cannot move the vault root")
+        if not src.is_dir():
+            raise FileNotFoundError(f"Folder not found: {rel}")
+        dst = safe_resolve(self.vault, new_rel)
+        if dst == self.vault or dst.is_relative_to(src):
+            raise ValueError("Cannot move a folder into itself")
+        if dst.exists():
+            raise FileExistsError(f"Destination already exists: {new_rel}")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(src, dst)
+        return self._rel_posix(dst)
+
     def mkdir(self, rel: str) -> str:
         target = safe_resolve(self.vault, rel)
         if target == self.vault:

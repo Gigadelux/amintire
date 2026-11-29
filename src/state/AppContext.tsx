@@ -63,6 +63,7 @@ interface AppContextValue {
   deleteNote: (path: string) => Promise<boolean>;
   deleteFolder: (path: string) => Promise<boolean>;
   moveNote: (oldPath: string, newPath: string) => Promise<NoteMeta | null>;
+  moveFolder: (oldPath: string, newPath: string) => Promise<boolean>;
   setGitStatusDirect: (status: GitStatus) => void;
 }
 
@@ -401,6 +402,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [addToast, handleVaultError, refreshGitStatus, refreshTreeAndNotes],
   );
 
+  const moveFolder = useCallback(
+    async (oldPath: string, newPath: string): Promise<boolean> => {
+      try {
+        const res = await api.moveFolder(oldPath, newPath);
+        const oldPrefix = `${oldPath}/`;
+        const remap = (p: string) =>
+          p === oldPath ? res.path : p.startsWith(oldPrefix) ? `${res.path}/${p.slice(oldPrefix.length)}` : p;
+        setActivePath((prev) => (prev ? remap(prev) : prev));
+        setSelectedFolder((prev) => remap(prev));
+        await Promise.all([refreshTreeAndNotes(), refreshGitStatus()]);
+        return true;
+      } catch (err) {
+        if (!handleVaultError(err)) {
+          const msg = err instanceof Error ? err.message : "Could not move folder";
+          addToast("error", msg);
+        }
+        return false;
+      }
+    },
+    [addToast, handleVaultError, refreshGitStatus, refreshTreeAndNotes],
+  );
+
   const moveNote = useCallback(
     async (oldPath: string, newPath: string): Promise<NoteMeta | null> => {
       try {
@@ -460,6 +483,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         deleteNote,
         deleteFolder,
         moveNote,
+        moveFolder,
         setGitStatusDirect,
       }}
     >

@@ -142,6 +142,14 @@ export function moveNote(path: string, newPath: string): Promise<NoteMeta> {
   });
 }
 
+export function moveFolder(path: string, newPath: string): Promise<{ path: string }> {
+  const params = new URLSearchParams({ path });
+  return request<{ path: string }>(`/folders/move?${params.toString()}`, {
+    method: "POST",
+    body: JSON.stringify({ new_path: newPath }),
+  });
+}
+
 export function searchNotes(
   q: string,
   options?: { limit?: number; folder?: string },

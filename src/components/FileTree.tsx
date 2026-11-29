@@ -162,6 +162,7 @@ export function FileTree() {
     deleteNote,
     deleteFolder,
     moveNote,
+    moveFolder,
   } = useApp();
 
   const [expanded, setExpanded] = useState<Set<string>>(() => loadExpandedFolders());
@@ -169,6 +170,7 @@ export function FileTree() {
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
   const [dropTargetPath, setDropTargetPath] = useState<string | null>(null);
   const [draggingPath, setDraggingPath] = useState<string | null>(null);
+  const [draggingKind, setDraggingKind] = useState<"file" | "dir">("file");
   const menuRef = useRef<HTMLDivElement>(null);
 
   const expandAncestors = useCallback((folderPath: string) => {
@@ -276,15 +278,23 @@ export function FileTree() {
     }
   };
 
-  const handleConfirmRename = async (oldPath: string, rawName: string) => {
+  const handleConfirmRename = async (
+    oldPath: string,
+    rawName: string,
+    kind: "file" | "dir" = "file",
+  ) => {
     setRenamingPath(null);
     const cleaned = rawName.replace(/^\/+|\/+$/g, "");
     if (!cleaned) return;
 
-    const finalName = cleaned.toLowerCase().endsWith(".md") ? cleaned : `${cleaned}.md`;
+    const finalName =
+      kind === "dir" || cleaned.toLowerCase().endsWith(".md") ? cleaned : `${cleaned}.md`;
     const dir = parentDir(oldPath);
     const newPath = dir ? `${dir}/${finalName}` : finalName;
-    if (newPath !== oldPath) {
+    if (newPath === oldPath) return;
+    if (kind === "dir") {
+      if (await moveFolder(oldPath, newPath)) expandAncestors(newPath);
+    } else {
       await moveNote(oldPath, newPath);
     }
   };
@@ -305,10 +315,11 @@ export function FileTree() {
   };
 
   const handleDragStart = (e: DragEvent, node: TreeNode) => {
-    if (node.type !== "file") return;
+    e.stopPropagation();
     e.dataTransfer.setData("text/plain", node.path);
     e.dataTransfer.effectAllowed = "move";
     setDraggingPath(node.path);
+    setDraggingKind(node.type);
   };
 
   const handleDragEnd = () => {
@@ -320,15 +331,22 @@ export function FileTree() {
     e.preventDefault();
     e.stopPropagation();
     const sourcePath = e.dataTransfer.getData("text/plain") || draggingPath;
+    const kind = draggingKind;
     setDropTargetPath(null);
     setDraggingPath(null);
     if (!sourcePath) return;
 
-    const fileName = baseName(sourcePath);
-    const newPath = targetFolder ? `${targetFolder}/${fileName}` : fileName;
+    const name = baseName(sourcePath);
+    const newPath = targetFolder ? `${targetFolder}/${name}` : name;
     if (newPath === sourcePath) return;
 
-    await moveNote(sourcePath, newPath);
+    if (kind === "dir") {
+      // A folder can't go inside itself (the backend refuses it too).
+      if (targetFolder === sourcePath || targetFolder.startsWith(`${sourcePath}/`)) return;
+      await moveFolder(sourcePath, newPath);
+    } else {
+      await moveNote(sourcePath, newPath);
+    }
     if (targetFolder) {
       expandAncestors(targetFolder);
     }
@@ -348,8 +366,22 @@ export function FileTree() {
 
         return (
           <div key={node.path}>
+            {renamingPath === node.path ? (
+              <InlineInputRow
+                key={`rename-${node.path}`}
+                kind="dir"
+                depth={depth}
+                initialValue={node.name}
+                placeholder="folder-name"
+                onConfirm={(val) => void handleConfirmRename(node.path, val, "dir")}
+                onCancel={() => setRenamingPath(null)}
+              />
+            ) : (
             <button
               type="button"
+              draggable
+              onDragStart={(e) => handleDragStart(e, node)}
+              onDragEnd={handleDragEnd}
               className={`row dir${isSelected ? " selected-folder" : ""}${
                 isDropTarget ? " drop-target" : ""
               }`}
@@ -380,6 +412,7 @@ export function FileTree() {
               <FolderIcon className="ico" />
               <span className="row-name">{node.name}</span>
             </button>
+            )}
 
             {isOpen && (
               <div>
@@ -531,20 +564,18 @@ export function FileTree() {
             New folder here
           </button>
 
-          {contextMenu.node.type === "file" && (
-            <button
-              type="button"
-              role="menuitem"
-              className="ctx-item"
-              onClick={() => {
-                const targetPath = contextMenu.node.path;
-                setContextMenu(null);
-                setRenamingPath(targetPath);
-              }}
-            >
-              Rename
-            </button>
-          )}
+          <button
+            type="button"
+            role="menuitem"
+            className="ctx-item"
+            onClick={() => {
+              const targetPath = contextMenu.node.path;
+              setContextMenu(null);
+              setRenamingPath(targetPath);
+            }}
+          >
+            Rename
+          </button>
 
           <div className="ctx-sep" />
 

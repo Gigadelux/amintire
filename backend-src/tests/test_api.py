@@ -114,3 +114,18 @@ def test_api_lifecycle_and_crud(tmp_vault: Path) -> None:
         assert git_st.status_code == 200
         assert git_st.json()["is_repo"] is True
         assert git_st.json()["branch"] == "main"
+
+
+def test_api_folder_move(tmp_vault: Path) -> None:
+    app = create_app(start_services=False)
+    with TestClient(app) as client:
+        client.post("/api/v1/vault/open", json={"path": str(tmp_vault), "init": True})
+        client.post("/api/v1/notes", json={"path": "old-agent/memo.md", "content": "hi"})
+
+        moved = client.post("/api/v1/folders/move?path=old-agent", json={"new_path": "new-agent"})
+        assert moved.status_code == 200
+        assert moved.json() == {"path": "new-agent"}
+        assert client.get("/api/v1/notes/content?path=new-agent/memo.md").json()["content"] == "hi"
+
+        assert client.post("/api/v1/folders/move?path=missing", json={"new_path": "x"}).status_code == 404
+        assert client.post("/api/v1/folders/move?path=new-agent", json={"new_path": "../escape"}).status_code == 400

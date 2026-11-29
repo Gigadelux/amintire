@@ -88,3 +88,22 @@ def test_fs_repository_rejects_escape(tmp_vault: Path) -> None:
         repo.write("../escape.md", "bad")
     with pytest.raises(ValueError):
         repo.read(".git/config")
+
+
+def test_move_dir_renames_folder_with_contents(tmp_path) -> None:
+    import pytest
+
+    from data.repository.fs_repository import FsRepository
+
+    fs = FsRepository(tmp_path)
+    fs.create("agent-a/notes/one.md", "# one")
+    assert fs.move_dir("agent-a", "agent-b") == "agent-b"
+    assert [n.path for n in fs.list_notes()] == ["agent-b/notes/one.md"]
+
+    with pytest.raises(ValueError):
+        fs.move_dir("agent-b", "agent-b/notes/inside")
+    fs.mkdir("other")
+    with pytest.raises(FileExistsError):
+        fs.move_dir("agent-b", "other")
+    with pytest.raises(FileNotFoundError):
+        fs.move_dir("missing", "x")
