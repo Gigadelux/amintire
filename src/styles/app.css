@@ -730,17 +730,39 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 8px;
+  padding: 2px 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+.tree-inline-row .chev {
+  width: 10px;
+  flex: none;
+}
+
+.tree-inline-row .ico {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  flex: none;
+}
+
+.tree-inline-row.dir .ico {
+  color: var(--accent);
 }
 
 .tree-inline-input {
   flex: 1;
   min-width: 0;
+  height: 23px;
+  box-sizing: border-box;
   background: var(--bg);
   border: 1px solid var(--accent);
   border-radius: 4px;
-  padding: 2px 6px;
-  font-size: 12.5px;
+  padding: 0 6px;
+  font-size: 13px;
+  line-height: 21px;
   color: var(--text);
 }
 

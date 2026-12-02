@@ -125,7 +125,7 @@ function InlineInputRow({
   };
 
   return (
-    <div className="tree-inline-row" style={{ paddingLeft: 8 + depth * 16 }}>
+    <div className={`tree-inline-row${kind === "dir" ? " dir" : ""}`} style={{ paddingLeft: 8 + depth * 16 }}>
       <span className="chev" aria-hidden="true" />
       {kind === "dir" ? (
         <FolderIcon className="ico" />
