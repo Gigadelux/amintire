@@ -247,7 +247,7 @@ def build_mcp(container: Container) -> MCPServer:
     mcp = MCPServer(
         "amintire",
         title="Amintire",
-        version="0.1.0",
+        version="0.2.0",
         instructions=SERVER_INSTRUCTIONS,
     )
     tools = McpTools(container)

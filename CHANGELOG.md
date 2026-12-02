@@ -3,16 +3,16 @@
 All notable changes to Amintire are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-02
 
 ### Added
-- `get_guide` MCP tool so connected agents can fetch vault usage and convention instructions on demand.
+- `get_guide` MCP tool: a general guide for agents with the live vault file tree, plus the vault's own `00_AI_GUIDE.md` or `AGENTS.md` when present.
 - Windows (x64) and Linux (x64) support, including a NumPy vector search fallback on Windows (where Milvus Lite is unavailable) and cross-platform Trash deletion via `send2trash`.
 - Multi-OS GitHub Actions release workflow (`.github/workflows/release.yml`) building macOS (Apple Silicon & Intel), Linux (AppImage & `.deb`), and Windows (NSIS & `.msi`).
 - Cross-platform one-line installers: extended `install.sh` for macOS arm64/x64 and Linux x64 AppImage, plus a PowerShell `install.ps1` installer for Windows.
 
 ### Fixed
-- Fixed inline new note and new folder row creation in the sidebar tree.
+- The inline name field for a new note or folder showed a huge icon and a tiny input.
 
 ## [0.1.0] - 2026-11-29
 

@@ -14,7 +14,7 @@ def test_api_lifecycle_and_crud(tmp_vault: Path) -> None:
         assert health.status_code == 200
         hdata = health.json()
         assert hdata["status"] == "ok"
-        assert hdata["version"] == "0.1.0"
+        assert hdata["version"] == "0.2.0"
         assert hdata["mcp_url"].endswith("/mcp/")
 
         # No vault open yet -> 409

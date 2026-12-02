@@ -1,6 +1,6 @@
 [package]
 name = "amintire"
-version = "0.1.0"
+version = "0.2.0"
 description = "Amintire — markdown memory editor with a local RAG + MCP server"
 authors = ["Gigadelux"]
 license = "MIT"

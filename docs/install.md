@@ -113,7 +113,7 @@ Amintire is open source and currently unsigned. When downloading manually in a b
 
 ## First launch
 
-The first time you open a vault, Amintire downloads the small embedding model (~70 MB, `BAAI/bge-small-en-v1.5`) into its app data directory (`~/Library/Application Support/Amintire/models` on macOS, `~/.local/share/Amintire/models` on Linux, `%LOCALAPPDATA%\Amintire\models` on Windows). After that, everything runs offline.
+The first time you open a vault, Amintire downloads the small embedding model (~70 MB, `BAAI/bge-small-en-v1.5`) into its app data directory (`~/Library/Application Support/Amintire/models` on macOS, `~/.local/share/amintire/models` on Linux (or `$XDG_DATA_HOME/amintire/models`), `%APPDATA%\Amintire\models` on Windows). After that, everything runs offline.
 
 ## Requirements
 

@@ -43,7 +43,7 @@ def create_app(
             finally:
                 container.shutdown()
 
-    app = FastAPI(title="Amintire API", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Amintire API", version="0.2.0", lifespan=lifespan)
     app.state.container = container
     app.state.mcp = mcp
 
