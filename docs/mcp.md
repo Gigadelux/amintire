@@ -33,14 +33,17 @@ A vault is a folder of markdown files. **Each top-level folder is one agent's me
 
 | Tool | Arguments | Returns |
 | --- | --- | --- |
+| `get_guide` | none | how Amintire works for agents, the live vault file tree, and the vault's own `00_AI_GUIDE.md` / `AGENTS.md` if present. Call it first. |
 | `list_memories` | `folder=""` | `[{path, size, modified}]` |
 | `read_memory` | `path` | file content |
 | `search_memory` | `query`, `folder=""`, `limit=8` | `[{path, title, snippet, score}]`, hybrid BM25 + vector |
 | `write_memory` | `path`, `content` | path (creates or overwrites, then reindexes) |
 | `append_memory` | `path`, `content` | path (appends after a blank line, creates if missing) |
 
-Resource: `amintire://guide` has short usage instructions for agents.
+Resource: `amintire://guide` returns the same text as `get_guide`.
+
+To add your own rules for agents (for example "skip the `characters/` folder"), put them in `00_AI_GUIDE.md` or `AGENTS.md` at the vault root. `get_guide` appends that note after the general guide.
 
 ## Suggested agent instruction
 
-> At the start of a task, call `search_memory` with what you're working on (folder: `<your-agent>`). When you learn a durable fact about the user or project, save it with `append_memory` to the right file. Keep memories short and factual.
+> At the start of a task, call `get_guide` once, then call `search_memory` with what you're working on (folder: `<your-agent>`). When you learn a durable fact about the user or project, save it with `append_memory` to the right file. Keep memories short and factual.
