@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- `get_guide` MCP tool so connected agents can fetch vault usage and convention instructions on demand.
+- Windows (x64) and Linux (x64) support, including a NumPy vector search fallback on Windows (where Milvus Lite is unavailable) and cross-platform Trash deletion via `send2trash`.
+- Multi-OS GitHub Actions release workflow (`.github/workflows/release.yml`) building macOS (Apple Silicon & Intel), Linux (AppImage & `.deb`), and Windows (NSIS & `.msi`).
+- Cross-platform one-line installers: extended `install.sh` for macOS arm64/x64 and Linux x64 AppImage, plus a PowerShell `install.ps1` installer for Windows.
+
+### Fixed
+- Fixed inline new note and new folder row creation in the sidebar tree.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added
@@ -21,6 +30,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## Roadmap
 
 - **Agentic memory editor**: an agent built into the app that tidies, merges, deduplicates and summarizes memories on request, and proposes edits as reviewable diffs. *(planned, not yet implemented)*
-- Intel and universal macOS builds; Windows and Linux builds.
+- Universal macOS builds and ARM builds for Linux/Windows.
 - Signed and notarized releases.
 - Auto-update.

@@ -12,7 +12,9 @@
     "backend:dev": "uv run python backend-src/main.py",
     "backend:build": "uv run python backend-src/pyinstaller.py",
     "backend:test": "uv run pytest backend-src/tests -q",
-    "release:mac": "pnpm backend:build && tauri build --bundles app,dmg --config frontend/tauri.release.conf.json"
+    "release:mac": "pnpm backend:build && tauri build --bundles app,dmg --config frontend/tauri.release.conf.json",
+    "release:linux": "pnpm backend:build && tauri build --bundles appimage,deb --config frontend/tauri.release.conf.json",
+    "release:win": "pnpm backend:build && tauri build --bundles nsis,msi --config frontend/tauri.release.conf.json"
   },
   "dependencies": {
     "@codemirror/commands": "^6.8.0",

@@ -13,16 +13,24 @@ AI agents work better with small, durable memories that are always available: wh
 - **Edit like Obsidian**: a folder tree, a markdown editor with live preview, and `[[wikilinks]]`. No graph view and no plugin sprawl.
 - **One folder per agent**: each top-level folder is an agent's memory space, and `shared/` is for everyone.
 - **Your agents connect over MCP**: while the app is open, agents can search, read and write memories at `http://127.0.0.1:47821/mcp/`.
-- **100% local RAG**: [qmd](https://github.com/tobi/qmd) BM25 plus [fastembed](https://github.com/qdrant/fastembed) vectors in a single-file [Milvus Lite](https://milvus.io/docs/milvus_lite.md) database, chunked with LangChain and fused with Reciprocal Rank Fusion. Nothing leaves your Mac.
+- **100% local RAG**: [qmd](https://github.com/tobi/qmd) BM25 plus [fastembed](https://github.com/qdrant/fastembed) vectors in a single-file [Milvus Lite](https://milvus.io/docs/milvus_lite.md) database (with a local NumPy fallback on Windows), chunked with LangChain and fused with Reciprocal Rank Fusion. Nothing leaves your machine.
 - **Back up with one click**: pick a GitHub repository, then use the always-visible **Commit & Push** button, which lights up when `git status` shows changes.
 
-## Install (macOS, Apple Silicon)
+## Install
+
+**macOS (Apple Silicon & Intel) and Linux (x64):**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Gigadelux/amintire/main/install.sh | bash
 ```
 
-See [docs/install.md](docs/install.md) for what the script does and for manual install.
+**Windows (x64, PowerShell):**
+
+```powershell
+irm https://raw.githubusercontent.com/Gigadelux/amintire/main/install.ps1 | iex
+```
+
+See [docs/install.md](docs/install.md) for what each script does, options, and manual install from Releases.
 
 ## How it works
 
@@ -51,7 +59,7 @@ Other clients and the tool reference are in [docs/mcp.md](docs/mcp.md).
 
 ## Status
 
-Early release (v0.1.0). Only macOS on Apple Silicon for now. Planned work, including an **agentic memory editor**, is listed in the [roadmap](CHANGELOG.md#roadmap).
+Early release. Prebuilt binaries ship for macOS (Apple Silicon & Intel), Linux (x64), and Windows (x64). Planned work, including an **agentic memory editor**, is listed in the [roadmap](CHANGELOG.md#roadmap).
 
 ## Feedback
 
