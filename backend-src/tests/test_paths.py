@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -46,7 +47,12 @@ def test_safe_resolve_rejects_symlink_escape(tmp_path: Path, tmp_vault: Path) ->
     outside = tmp_path / "secret.md"
     outside.write_text("secret", encoding="utf-8")
     link = tmp_vault / "escape.md"
-    link.symlink_to(outside)
+    try:
+        link.symlink_to(outside)
+    except OSError:
+        if sys.platform == "win32":
+            pytest.skip("Creating symlinks on Windows requires Developer Mode or admin")
+        raise
 
     with pytest.raises(ValueError):
         safe_resolve(tmp_vault, "escape.md")

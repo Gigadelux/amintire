@@ -9,7 +9,7 @@ import pytest
 from core.config import Settings
 from data.repository.fs_repository import FsRepository
 from data.repository.qmd_repository import QmdRepository
-from data.repository.vector_repository import VectorRepository
+from data.repository.vector_repository import create_vector_repository
 from services.indexing_service import IndexingService
 from services.search_service import SearchService, rrf
 from tests.conftest import FakeEmbedder
@@ -72,7 +72,7 @@ def test_search_service_without_qmd(
     fs.create("ops/deploy.md", "# Deploy\nKubernetes helm release pipeline steps.")
     fs.create("research/ml.md", "# ML\nTransformer attention scaling laws notes.")
 
-    vector_repo = VectorRepository(tmp_vault / ".amintire" / "memory.db")
+    vector_repo = create_vector_repository(tmp_vault / ".amintire" / "memory.db")
     try:
         qmd = _UnavailableQmd()
         indexing = IndexingService(
@@ -109,7 +109,7 @@ def test_search_service_fuses_qmd_and_vector(
     fs.create("ops/alerts.md", "# Alerts\nPagerDuty escalation policy details.")
     fs.create("dev/style.md", "# Style\nPython typing and lint rules.")
 
-    vector_repo = VectorRepository(tmp_vault / ".amintire" / "memory.db")
+    vector_repo = create_vector_repository(tmp_vault / ".amintire" / "memory.db")
     try:
         fake_qmd = _FakeQmd(
             hits=[

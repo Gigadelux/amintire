@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import tempfile
 from pathlib import Path
 
@@ -14,17 +15,30 @@ def _default_state_dir() -> Path:
     override = os.environ.get("AMINTIRE_STATE_DIR")
     if override:
         return Path(override).expanduser()
-    return Path.home() / "Library" / "Application Support" / "Amintire"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "Amintire"
+    if sys.platform == "win32":
+        appdata = os.environ.get("APPDATA")
+        if appdata:
+            return Path(appdata) / "Amintire"
+        return Path.home() / "AppData" / "Roaming" / "Amintire"
+    xdg_data = os.environ.get("XDG_DATA_HOME")
+    if xdg_data:
+        return Path(xdg_data).expanduser() / "amintire"
+    return Path.home() / ".local" / "share" / "amintire"
 
 
 def _default_trash_dir() -> Path | None:
-    """Deleted notes go to the macOS Trash so they can be restored.
-    AMINTIRE_TRASH_DIR overrides it (tests); an empty value means delete for good."""
+    """Deleted notes go to the Trash so they can be restored.
+    AMINTIRE_TRASH_DIR overrides it (tests); an empty value means delete for good.
+    On macOS defaults to ~/.Trash; on other OSes stays None (FsRepository uses send2trash)."""
     override = os.environ.get("AMINTIRE_TRASH_DIR")
     if override is not None:
         return Path(override).expanduser() if override else None
-    trash = Path.home() / ".Trash"
-    return trash if trash.is_dir() else None
+    if sys.platform == "darwin":
+        trash = Path.home() / ".Trash"
+        return trash if trash.is_dir() else None
+    return None
 
 
 class Settings(BaseModel):

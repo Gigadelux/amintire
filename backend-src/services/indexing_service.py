@@ -17,7 +17,7 @@ from core.logging import get_logger
 from data.models.vault import IndexStatus
 from data.repository.fs_repository import FsRepository
 from data.repository.qmd_repository import QmdRepository
-from data.repository.vector_repository import VectorRepository
+from data.repository.vector_repository import VectorStore
 
 logger = get_logger(__name__)
 
@@ -77,7 +77,7 @@ class IndexingService:
     def __init__(
         self,
         vault: Path,
-        vector_repo: VectorRepository,
+        vector_repo: VectorStore,
         qmd_repo: QmdRepository,
         settings: Settings,
         embedder_factory: Callable[[], Any] | None = None,

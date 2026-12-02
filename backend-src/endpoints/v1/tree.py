@@ -28,7 +28,7 @@ def delete_folder(
     path: str = Query(...),
     container: Container = Depends(get_container),
 ) -> dict[str, str]:
-    """Delete a folder with its contents (moved to the macOS Trash when available)."""
+    """Delete a folder with its contents (moved to the system trash when available)."""
     fs = container.require_fs()
     try:
         fs.delete_dir(path)

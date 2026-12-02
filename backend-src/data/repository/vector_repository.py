@@ -1,10 +1,10 @@
 from __future__ import annotations
 
+import os
+import sys
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
-
-from pymilvus import DataType, MilvusClient
+from typing import Any, Protocol
 
 from core.logging import get_logger
 
@@ -16,6 +16,68 @@ _MAX_PATH_BYTES = 1024
 _MAX_HEADING_BYTES = 1024
 _MAX_TEXT_BYTES = 8192
 _MAX_HASH_BYTES = 64
+
+
+class VectorStore(Protocol):
+    """Common interface implemented by Milvus and NumPy vector repositories."""
+
+    db_path: Path
+
+    def upsert_chunks(self, chunks: list[dict[str, Any]]) -> None: ...
+    def delete_by_path(self, path: str) -> None: ...
+    def file_hashes(self) -> dict[str, str]: ...
+    def search(
+        self,
+        vector: Sequence[float],
+        limit: int = 10,
+        path_prefix: str | None = None,
+    ) -> list[dict[str, Any]]: ...
+    def count(self) -> int: ...
+    def close(self) -> None: ...
+
+
+def milvus_lite_available() -> bool:
+    """Return True when pymilvus and milvus_lite can be imported."""
+    try:
+        import milvus_lite  # noqa: F401
+        import pymilvus  # noqa: F401
+
+        return True
+    except Exception:
+        try:
+            import pymilvus.milvus_lite  # type: ignore[import-not-found]  # noqa: F401
+
+            return True
+        except Exception:
+            return False
+
+
+def create_vector_repository(db_path: Path, dim: int | None = None) -> VectorStore:
+    """Instantiate the best available vector store for the current platform.
+
+    Set ``AMINTIRE_VECTOR_BACKEND=numpy|milvus`` to force a specific backend.
+    Otherwise uses Milvus Lite when importable on non-Windows platforms and
+    falls back to ``NumpyVectorRepository``.
+    """
+    forced = os.environ.get("AMINTIRE_VECTOR_BACKEND", "").strip().lower()
+    if forced == "numpy":
+        from data.repository.numpy_vector_repository import NumpyVectorRepository
+
+        return NumpyVectorRepository(db_path, dim=dim)
+    if forced == "milvus":
+        return VectorRepository(db_path, dim=dim)
+    if forced:
+        logger.warning(
+            "Unknown AMINTIRE_VECTOR_BACKEND=%r; falling back to auto-detection",
+            forced,
+        )
+
+    if sys.platform != "win32" and milvus_lite_available():
+        return VectorRepository(db_path, dim=dim)
+
+    from data.repository.numpy_vector_repository import NumpyVectorRepository
+
+    return NumpyVectorRepository(db_path, dim=dim)
 
 
 def _escape_filter(value: str) -> str:
@@ -33,6 +95,8 @@ class VectorRepository:
     """Milvus Lite vector store for chunk embeddings."""
 
     def __init__(self, db_path: Path, dim: int | None = None) -> None:
+        from pymilvus import MilvusClient
+
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._dim = dim
@@ -54,6 +118,8 @@ class VectorRepository:
         if self._has_collection():
             self._dim = dim
             return
+
+        from pymilvus import DataType
 
         schema = self._client.create_schema(auto_id=False, enable_dynamic_field=False)
         schema.add_field(

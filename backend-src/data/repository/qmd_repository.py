@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -33,20 +34,33 @@ class QmdRepository:
         self.index_name = index_name
         self.collection = collection or collection_name_for_vault(self.vault)
 
+    @staticmethod
+    def _executable() -> str | None:
+        return shutil.which("qmd")
+
     def available(self) -> bool:
-        return shutil.which("qmd") is not None
+        return self._executable() is not None
 
     def _run(
         self, args: list[str], timeout: float = 30.0
     ) -> subprocess.CompletedProcess[str] | None:
-        cmd = ["qmd", "--index", self.index_name, *args]
+        executable = self._executable()
+        if executable is None:
+            return None
+        cmd = [executable, "--index", self.index_name, *args]
+        extra: dict[str, Any] = {}
+        if sys.platform == "win32":
+            extra["creationflags"] = subprocess.CREATE_NO_WINDOW
         try:
             return subprocess.run(
                 cmd,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 timeout=timeout,
                 check=False,
+                **extra,
             )
         except (FileNotFoundError, subprocess.SubprocessError, OSError) as exc:
             logger.warning("qmd command failed (%s): %s", " ".join(cmd), exc)
@@ -100,7 +114,7 @@ class QmdRepository:
         else:
             rel = file_uri
         rel = rel.split("?", 1)[0]
-        return rel.lstrip("/")
+        return rel.replace("\\", "/").lstrip("/")
 
     @staticmethod
     def _clean_snippet(snippet: str) -> str:

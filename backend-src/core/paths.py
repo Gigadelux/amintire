@@ -25,7 +25,7 @@ def safe_resolve(vault: Path, rel: str) -> Path:
 
     normalized = rel.replace("\\", "/")
     raw = Path(normalized)
-    if raw.is_absolute():
+    if normalized.startswith("/") or raw.is_absolute() or bool(raw.drive):
         raise ValueError(f"Absolute paths are not allowed: {rel}")
 
     vault_root = vault.resolve()

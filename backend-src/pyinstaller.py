@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import PyInstaller.__main__
@@ -19,9 +20,13 @@ MAIN_SCRIPT = BACKEND_DIR / "main.py"
 BINARIES_DIR = REPO_ROOT / "frontend" / "binaries"
 BINARY_NAME = "api"
 
-COLLECT_ALL_PACKAGES = (
+_MILVUS_PACKAGES = (
     "milvus_lite",
     "pymilvus",
+)
+
+COLLECT_ALL_PACKAGES = (
+    *(() if sys.platform == "win32" else _MILVUS_PACKAGES),
     "fastembed",
     "onnxruntime",
     "tokenizers",
@@ -36,6 +41,7 @@ EXTRA_HIDDEN_IMPORTS = (
     "mcp.server.mcpserver",
     "mcp.server.streamable_http",
     "mcp.server.streamable_http_manager",
+    "send2trash",
 )
 
 LOCAL_PACKAGES = (
@@ -48,9 +54,12 @@ LOCAL_PACKAGES = (
 
 def _rustc_host_triple() -> str:
     try:
+        rustc = shutil.which("rustc") or "rustc"
         rustc_output = subprocess.check_output(
-            ["rustc", "-Vv"],
+            [rustc, "-Vv"],
             text=True,
+            encoding="utf-8",
+            errors="replace",
         )
         host_info = next(
             (
@@ -100,6 +109,8 @@ def post_build() -> None:
     destination_file = BINARIES_DIR / f"{BINARY_NAME}-{host_triple}{file_suffix}"
 
     if source_file.exists():
+        if destination_file.exists():
+            destination_file.unlink()
         shutil.move(str(source_file), str(destination_file))
         logger.info("Moved binary to %s", destination_file)
     else:

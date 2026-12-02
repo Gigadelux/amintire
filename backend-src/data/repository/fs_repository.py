@@ -2,12 +2,16 @@ from __future__ import annotations
 
 import os
 import shutil
+import sys
 import tempfile
 import time
 from pathlib import Path
 
+from core.logging import get_logger
 from core.paths import safe_resolve
 from data.models.note import Note, NoteMeta, TreeNode
+
+logger = get_logger(__name__)
 
 
 class FsRepository:
@@ -130,7 +134,7 @@ class FsRepository:
         return self.write(self._rel_posix(target), content)
 
     def _discard(self, target: Path) -> None:
-        """Move to the trash dir when configured (recoverable), else delete."""
+        """Move to the trash when configured/available (recoverable), else delete."""
         if self.trash_dir is not None and self.trash_dir.is_dir():
             # Same naming scheme as Finder: "a.md", then "a 12.00.00.md", ...
             stem, suffix = (target.stem, target.suffix) if target.is_file() else (target.name, "")
@@ -141,7 +145,24 @@ class FsRepository:
                 dest = self.trash_dir / f"{stem} {tag}{suffix}"
                 n += 1
             shutil.move(str(target), str(dest))
-        elif target.is_dir():
+            return
+
+        if (
+            self.trash_dir is None
+            and sys.platform != "darwin"
+            and "AMINTIRE_TRASH_DIR" not in os.environ
+        ):
+            try:
+                from send2trash import send2trash
+
+                send2trash(str(target))
+                return
+            except Exception as exc:
+                logger.warning(
+                    "send2trash failed for %s; deleting permanently: %s", target, exc
+                )
+
+        if target.is_dir():
             shutil.rmtree(target)
         else:
             target.unlink()

@@ -13,7 +13,7 @@ from core.paths import db_path
 from data.models.vault import IndexStatus, VaultInfo
 from data.repository.fs_repository import FsRepository
 from data.repository.qmd_repository import QmdRepository, collection_name_for_vault
-from data.repository.vector_repository import VectorRepository
+from data.repository.vector_repository import VectorStore, create_vector_repository
 from services.git_service import GitService
 from services.indexing_service import IndexingService
 from services.search_service import SearchService
@@ -42,7 +42,7 @@ class Container:
         self.vault_path: Path | None = None
         self.initialized: bool = False
         self.fs_repo: FsRepository | None = None
-        self.vector_repo: VectorRepository | None = None
+        self.vector_repo: VectorStore | None = None
         self.qmd_repo: QmdRepository | None = None
         self.git_service: GitService | None = None
         self.indexing_service: IndexingService | None = None
@@ -82,7 +82,7 @@ class Container:
             self.git_service = GitService(vault_path)
 
             if initialized:
-                self.vector_repo = VectorRepository(db_path(vault_path))
+                self.vector_repo = create_vector_repository(db_path(vault_path))
                 self.qmd_repo = QmdRepository(
                     vault=vault_path,
                     index_name=self.settings.qmd_index_name,

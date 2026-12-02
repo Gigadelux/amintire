@@ -11,7 +11,9 @@ dependencies = [
   "pydantic>=2.7",
   "mcp>=1.9",
   "fastembed>=0.4",
-  "pymilvus[milvus-lite]>=2.5",
+  "pymilvus[milvus-lite]>=2.5; sys_platform != 'win32'",
+  "numpy>=1.26",
+  "send2trash>=1.8",
   "langchain-text-splitters>=0.3",
   "watchfiles>=0.24",
 ]

@@ -4,7 +4,9 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
+from typing import Any
 
 from core.logging import get_logger
 from data.models.git import CommitResult, GhRepo, GitFileChange, GitStatus
@@ -25,14 +27,21 @@ class GitService:
     def _run(
         self, args: list[str], timeout: float = 30.0
     ) -> subprocess.CompletedProcess[str] | None:
-        cmd = ["git", "-C", str(self.vault), *args]
+        git_bin = shutil.which("git") or "git"
+        cmd = [git_bin, "-C", str(self.vault), *args]
+        extra: dict[str, Any] = {}
+        if sys.platform == "win32":
+            extra["creationflags"] = subprocess.CREATE_NO_WINDOW
         try:
             return subprocess.run(
                 cmd,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 timeout=timeout,
                 check=False,
+                **extra,
             )
         except (FileNotFoundError, subprocess.SubprocessError, OSError) as exc:
             logger.warning("git command failed (%s): %s", " ".join(cmd), exc)
@@ -250,12 +259,16 @@ class GitService:
 
     @staticmethod
     def list_github_repos() -> list[GhRepo]:
-        if shutil.which("gh") is None:
+        gh_bin = shutil.which("gh")
+        if gh_bin is None:
             return []
+        extra: dict[str, Any] = {}
+        if sys.platform == "win32":
+            extra["creationflags"] = subprocess.CREATE_NO_WINDOW
         try:
             res = subprocess.run(
                 [
-                    "gh",
+                    gh_bin,
                     "repo",
                     "list",
                     "--limit",
@@ -265,8 +278,11 @@ class GitService:
                 ],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 timeout=20.0,
                 check=False,
+                **extra,
             )
         except (FileNotFoundError, subprocess.SubprocessError, OSError) as exc:
             logger.warning("gh repo list failed: %s", exc)

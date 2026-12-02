@@ -12,6 +12,8 @@ from services.git_service import GitService
 _GITIGNORE_LINES = (
     ".amintire/*.db",
     ".amintire/*.db-*",
+    ".amintire/vectors.npz",
+    ".amintire/vectors.json",
     ".amintire/cache/",
 )
 

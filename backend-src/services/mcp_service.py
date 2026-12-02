@@ -161,7 +161,7 @@ class McpTools:
         """
         fs = self._require_fs()
         notes = fs.list_notes()
-        cleaned = folder.strip().strip("/")
+        cleaned = folder.strip().replace("\\", "/").strip("/")
         if cleaned:
             prefix = f"{cleaned}/"
             notes = [n for n in notes if n.path.startswith(prefix)]

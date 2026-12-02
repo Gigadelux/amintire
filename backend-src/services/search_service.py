@@ -6,7 +6,7 @@ from typing import Literal
 from core.logging import get_logger
 from data.models.search import SearchHit, SearchResponse
 from data.repository.qmd_repository import QmdRepository
-from data.repository.vector_repository import VectorRepository
+from data.repository.vector_repository import VectorStore
 from services.indexing_service import IndexingService
 
 logger = get_logger(__name__)
@@ -33,7 +33,7 @@ class SearchService:
     def __init__(
         self,
         indexing: IndexingService,
-        vector_repo: VectorRepository,
+        vector_repo: VectorStore,
         qmd_repo: QmdRepository,
         min_score: float = 0.5,
         relative_window: float = 0.08,
@@ -61,7 +61,7 @@ class SearchService:
                 engines={"bm25": qmd_ok, "vector": vector_ok},
             )
 
-        folder_clean = folder.strip().strip("/") if folder else ""
+        folder_clean = folder.strip().replace("\\", "/").strip("/") if folder else ""
         prefix = f"{folder_clean}/" if folder_clean else None
 
         # Vector engine
